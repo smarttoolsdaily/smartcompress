@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="SmartCompress by SmartToolsDaily — free online image and document compressor. Compress JPG, PNG, WebP, PDF, Word, PowerPoint and Excel files to a smaller size, privately in your browser. No sign-up, no uploads.">
+<link rel="icon" href="data:,">
+<title>SmartCompress — Free Image &amp; Document Compressor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#fff;--surface2:#eef1f8;--ink:#141a2e;--muted:#5b6478;--line:#dde2ef;
+  --brand:#0f766e;--brand-ink:#fff;--brand-soft:#ccfbf1;--accent:#f59e0b;--accent-soft:#fef3c7;
+  --danger:#dc2626;--ok:#15803d;--shadow:0 14px 36px rgba(20,26,46,.10);--radius:18px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0c101d;--surface:#151b2e;--surface2:#1c2439;--ink:#eef1fa;--muted:#9aa4bd;--line:#283152;
+  --brand:#2dd4bf;--brand-ink:#06231f;--brand-soft:#134e4a;--accent:#fbbf24;--accent-soft:#3a2c07;--shadow:0 14px 36px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+a{color:var(--brand)}
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(135deg,#0b3b36,#0f766e 58%,#115e59);color:#fff;padding:40px 0 34px}
+@media(prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#04211d,#0b3b36 60%,#08302b)}}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:700}
+.hero h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.08;margin:16px 0 10px;font-weight:800;letter-spacing:-.02em;max-width:20ch}
+.hero h1 em{font-style:normal;color:#fcd34d}
+.hero p{max-width:64ch;color:#d7f5ef;margin:0;font-size:1.05rem}
+.hero-stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:20px;font-size:.92rem;color:#d7f5ef}
+.hero-stats b{color:#fff}
+/* ---------- compressor ---------- */
+.tool{margin:-8px auto 0;position:relative}
+.panel-card{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px;margin-top:22px}
+.drop{border:2.5px dashed var(--line);border-radius:18px;padding:38px 18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop input{display:none}
+.drop .big{font-size:1.25rem;font-weight:800;margin:10px 0 4px}
+.drop p{color:var(--muted);margin:0}
+.drop svg{width:52px;height:52px;stroke:var(--brand);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn{background:var(--brand);color:var(--brand-ink);border:none;border-radius:12px;padding:12px 22px;font-weight:800;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{padding:8px 14px;min-height:40px;font-size:.9rem}
+.btn.amber{background:#f59e0b;color:#3a2c07}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 22px;margin-top:20px}
+label.f{display:block;font-weight:800;font-size:.9rem;margin-bottom:7px}
+label.f span{color:var(--muted);font-weight:600}
+select,input[type=number],input[type=text],textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);color:var(--ink);min-height:46px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--brand);min-height:38px;margin:0}
+.range-val{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--brand)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.preset{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;font-weight:700;cursor:pointer;min-height:40px}
+.preset[aria-pressed=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.note{color:var(--muted);font-size:.9rem}
+.err{color:var(--danger);font-weight:700}
+.ok{color:var(--ok);font-weight:700}
+/* compare */
+.compare{display:none;margin-top:22px}
+.compare.show{display:block}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmp-box{background:var(--surface2);border-radius:16px;padding:14px}
+.cmp-box h3{margin:0 0 10px;font-size:.95rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cmp-box img{width:100%;height:280px;object-fit:contain;border-radius:10px;background:
+  repeating-conic-gradient(#00000010 0% 25%,transparent 0% 50%) 50%/18px 18px}
+.size-line{font-family:"JetBrains Mono",monospace;font-size:.92rem;margin-top:10px}
+.savings{margin-top:16px;background:var(--brand-soft);border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+.savings .pct{font-size:2rem;font-weight:800;line-height:1;color:var(--brand)}
+.savings p{margin:0;color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions .btn{flex:1;min-width:170px}
+/* file list */
+.filelist{margin-top:18px;display:grid;gap:10px}
+.fileitem{display:flex;gap:14px;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:left;width:100%}
+.fileitem.sel{border-color:var(--brand);box-shadow:var(--shadow)}
+.fileitem img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+.fileitem .meta{flex:1;min-width:0}
+.fileitem .name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fileitem .sizes{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--muted)}
+.fileitem .sizes b{color:var(--ok)}
+.bar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:999px;transition:width .3s}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* ---------- secondary tools ---------- */
+section.block{margin:46px 0}
+section.block>h2{font-size:1.6rem;letter-spacing:-.01em;margin:0 0 6px}
+section.block>p{color:var(--muted);max-width:70ch;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;text-align:left;cursor:pointer;width:100%}
+.card:hover{border-color:var(--brand)}
+.card.active{border-color:var(--brand);box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:1.02rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.workspace{margin-top:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px;display:none}
+.workspace.show{display:block}
+.workspace h3{margin:0 0 4px;font-size:1.3rem}
+.workspace .sub{color:var(--muted);margin:0 0 8px}
+.out{background:var(--surface2);border:1.5px dashed var(--line);border-radius:14px;padding:16px;margin-top:16px;word-break:break-word}
+.mono{font-family:"JetBrains Mono",monospace}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--surface2);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.45rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.82rem;font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:8px}
+.checks label{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;padding:6px 0}
+.checks input{width:20px;height:20px;accent-color:var(--brand)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:150px}
+#qrBox{display:grid;place-items:center;padding:8px}
+#qrBox img,#qrBox canvas{max-width:100%;height:auto;background:#fff;padding:10px;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:.94rem}
+td input,td select{min-height:42px;padding:6px 10px}
+.del{background:none;border:none;color:var(--danger);font-weight:800;cursor:pointer;min-width:42px;min-height:42px;font-size:1.1rem}
+.meter{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .25s}
+textarea{min-height:120px;resize:vertical}
+/* why / faq / cta */
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.why div{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px}
+.why h3{margin:0 0 6px;font-size:1rem}
+.why p{margin:0;color:var(--muted);font-size:.92rem}
+details{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:4px 18px;margin-top:10px}
+summary{cursor:pointer;font-weight:800;padding:14px 0;min-height:44px}
+details p{color:var(--muted);margin:0 0 16px}
+.blogcta{background:linear-gradient(135deg,#0b3b36,#0f766e);color:#fff;border-radius:22px;padding:28px;margin:46px 0}
+.blogcta h2{margin:0 0 8px}
+.blogcta p{color:#d7f5ef;margin:0 0 18px;max-width:62ch}
+.blogcta a{display:inline-block;background:#fcd34d;color:#3a2c07;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:12px;min-height:48px}
+footer{border-top:1.5px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,90px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:50;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero-actions a{display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;border-radius:12px;font-weight:800;text-decoration:none;background:#fcd34d;color:#3a2c07}
+.hero-actions a.secondary{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.panel-title{font-size:1.45rem;margin:0 0 4px;letter-spacing:-.01em}
+.panel-sub{color:var(--muted);margin:0 0 18px;max-width:68ch}
+.docicon{width:64px;height:64px;flex:none;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:.8rem;letter-spacing:.03em}
+.fileitem .status{color:var(--muted);font-size:.88rem}
+.doc-summary{display:none;margin-top:18px;background:var(--brand-soft);border-radius:16px;padding:16px 18px;align-items:center;gap:8px 28px;flex-wrap:wrap}
+.doc-summary.show{display:flex}
+.doc-summary .pct{font-size:2rem;font-weight:800;line-height:1;color:var(--brand)}
+.doc-summary p{margin:0}
+@media(max-width:640px){
+  .cmp-grid{grid-template-columns:1fr}
+  .cmp-box img{height:220px}
+  .panel-card,.workspace{padding:16px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:14px}.card p{display:none}
+  .fileitem .btn{padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">SmartCompress by SmartToolsDaily · 100% Free · No Sign-Up</span>
+    <h1>Compress images &amp; documents, <em>free &amp; private</em></h1>
+    <p>Shrink JPG, PNG and WebP photos to an exact size in KB, and compress PDF, Word, PowerPoint and Excel documents for WhatsApp, email, assignments and online forms. Your files never leave your device — everything runs in your browser.</p>
+    <div class="hero-actions">
+      <a href="#compressor">Compress an image</a>
+      <a class="secondary" href="#documents">Compress a document</a>
+    </div>
+    <div class="hero-stats">
+      <span><b>0</b> uploads to a server</span>
+      <span><b>Exact KB</b> image target size</span>
+      <span><b>PDF + Office</b> documents</span>
+      <span><b>Batch</b> compress many at once</span>
+      <span><b>No</b> watermark</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= IMAGE COMPRESSOR ================= -->
+  <div class="tool panel-card" id="compressor">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose images to compress">
+      <input type="file" id="fileInput" accept="image/*" multiple>
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+      <div class="big">Drop images here, or tap to browse</div>
+      <p>JPG · PNG · WebP · GIF — add as many as you like. You can also paste an image with Ctrl+V.</p>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label class="f" for="quality">Quality <span class="range-val" id="qualityVal">75%</span></label>
+        <input type="range" id="quality" min="5" max="100" value="75">
+        <p class="note" style="margin:2px 0 0">Lower = smaller file. 70–80% looks great for photos.</p>
+      </div>
+      <div>
+        <label class="f" for="targetKB">Target size <span>(optional, KB)</span></label>
+        <input type="number" id="targetKB" min="5" placeholder="e.g. 100 — leave empty to use quality">
+        <div class="presets" style="margin-top:8px" id="targetPresets">
+          <button class="preset" data-kb="">Off</button>
+          <button class="preset" data-kb="50">50 KB</button>
+          <button class="preset" data-kb="100">100 KB</button>
+          <button class="preset" data-kb="200">200 KB</button>
+          <button class="preset" data-kb="500">500 KB</button>
+        </div>
+      </div>
+      <div>
+        <label class="f" for="format">Output format</label>
+        <select id="format">
+          <option value="auto">Auto (best for size)</option>
+          <option value="image/jpeg">JPG — smallest for photos</option>
+          <option value="image/webp">WebP — modern &amp; small</option>
+          <option value="image/png">PNG — lossless, larger</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="maxWidth">Resize <span>(max width)</span></label>
+        <select id="maxWidth">
+          <option value="0">Keep original size</option>
+          <option value="1920">1920 px — Full HD</option>
+          <option value="1280">1280 px — web &amp; blog</option>
+          <option value="1080">1080 px — Instagram</option>
+          <option value="800">800 px — fast loading</option>
+          <option value="custom">Custom width…</option>
+        </select>
+        <input type="number" id="customWidth" min="50" placeholder="Width in pixels" style="display:none;margin-top:8px">
+      </div>
+    </div>
+
+    <p class="err" id="compErr" style="display:none"></p>
+
+    <div class="compare" id="compare">
+      <div class="cmp-grid">
+        <div class="cmp-box">
+          <h3>Original <span class="note" id="origDims"></span></h3>
+          <img id="origImg" alt="Original image preview">
+          <div class="size-line" id="origSize">—</div>
+        </div>
+        <div class="cmp-box">
+          <h3>Compressed <span class="note" id="newDims"></span></h3>
+          <img id="newImg" alt="Compressed image preview">
+          <div class="size-line" id="newSize">—</div>
+        </div>
+      </div>
+      <div class="savings">
+        <div class="pct" id="savePct">—</div>
+        <p id="saveText">Add an image to see how much you save.</p>
+      </div>
+      <div class="actions">
+        <button class="btn amber" id="downloadOne">⬇ Download compressed image</button>
+        <button class="btn ghost" id="downloadAll" style="display:none">⬇ Download all as ZIP</button>
+        <button class="btn ghost" id="clearAll">Clear</button>
+      </div>
+    </div>
+
+    <div class="filelist" id="fileList"></div>
+  </div>
+
+
+  <!-- ================= DOCUMENT COMPRESSOR ================= -->
+  <div class="panel-card" id="documents">
+    <h2 class="panel-title">Document Compressor</h2>
+    <p class="panel-sub">Make PDF, Word, PowerPoint and Excel files smaller for email, WhatsApp, assignments and upload portals. Images inside your document are optimized and the file is rebuilt — still in the same format, ready to open as usual.</p>
+    <div class="drop" id="docDrop" role="button" tabindex="0" aria-label="Choose documents to compress">
+      <input type="file" id="docInput" multiple accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.md,.rtf,.zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+      <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg>
+      <div class="big">Drop documents here, or tap to browse</div>
+      <p>PDF · Word (.docx) · PowerPoint (.pptx) · Excel (.xlsx) · text &amp; ZIP files</p>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label class="f" for="docLevel">Compression level</label>
+        <select id="docLevel">
+          <option value="high">High quality — gentle squeeze</option>
+          <option value="balanced" selected>Balanced — recommended</option>
+          <option value="smallest">Smallest size — maximum squeeze</option>
+        </select>
+      </div>
+      <div>
+        <label class="f">Good to know</label>
+        <p class="note" style="margin:0">Scanned and photo-heavy PDFs shrink the most. For a PDF, SmartCompress tries a lossless squeeze first (text stays selectable) and keeps whichever result is smaller. Password-protected PDFs can't be opened.</p>
+      </div>
+    </div>
+
+    <p class="err" id="docErr" style="display:none"></p>
+    <div class="doc-summary" id="docSummary"></div>
+    <div class="filelist" id="docList"></div>
+    <div class="actions" id="docActions" style="display:none">
+      <button class="btn amber" id="docDownloadAll">⬇ Download all as ZIP</button>
+      <button class="btn ghost" id="docClear">Clear documents</button>
+    </div>
+  </div>
+
+  <!-- ================= SECONDARY TOOLS ================= -->
+  <section class="block">
+    <h2>More free tools</h2>
+    <p>Four more everyday tools from SmartToolsDaily — same rules: free, no sign-up, nothing leaves your browser.</p>
+    <div class="grid" id="toolGrid"></div>
+    <div class="workspace" id="workspace"></div>
+  </section>
+
+  <section class="block">
+    <h2>Why compress with SmartCompress?</h2>
+    <div class="why">
+      <div><h3>Truly private</h3><p>Most compressor sites upload your photos to their server. Here, compression happens on your own device — your images are never sent anywhere.</p></div>
+      <div><h3>Exact size in KB</h3><p>Online forms often demand “photo under 100 KB”. Set the target and the tool automatically finds the best quality that fits.</p></div>
+      <div><h3>Images + documents</h3><p>Photos to an exact KB size, plus PDF, Word, PowerPoint and Excel documents — one free tool for every file that is “too large to upload”.</p></div>
+      <div><h3>No limits, no watermark</h3><p>No daily cap, no account, no logo stamped on your pictures. Compress as many images as you need, whenever you need.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Common questions</h2>
+    <details><summary>How do I compress an image to 100 KB?</summary><p>Add your image, tap the “100 KB” preset (or type any size), and the tool automatically adjusts quality until the file fits under that size. Then tap Download. This is perfect for job applications, exam forms and government portals.</p></details>
+    <details><summary>Will my image quality drop?</summary><p>At 70–80% quality, photos look almost identical to the original while the file becomes 60–90% smaller. Use the before/after preview above to check with your own eyes before downloading.</p></details>
+    <details><summary>Are my photos uploaded anywhere?</summary><p>No. Everything runs inside your browser on your phone or computer. Close the tab and the images are gone — we never see them.</p></details>
+    <details><summary>JPG, PNG or WebP — which should I pick?</summary><p>JPG is smallest for photos and works everywhere. WebP is even smaller and great for websites. PNG keeps perfect quality and transparency but stays large — best for logos and screenshots. “Auto” chooses sensibly for you.</p></details>
+    <details><summary>How does document compression work?</summary><p>For Word, PowerPoint and Excel files, the photos inside the document are resized and re-encoded, then the file is rebuilt in the same format — your text, layout and slides stay as they are. For PDFs, SmartCompress first tries a lossless squeeze that keeps text selectable; if rebuilding the pages as compressed images gives a much smaller file, it keeps that instead and tells you. Either way, you always download the smaller result.</p></details>
+    <details><summary>Why did my document barely shrink?</summary><p>Documents that are mostly text are already compressed inside, so there is little left to squeeze. Files with big photos, scanned pages or screenshots shrink the most. Try the “Smallest size” level for the maximum squeeze.</p></details>
+    <details><summary>Why is my PNG still large?</summary><p>PNG is lossless, so quality settings don't shrink it much. Switch the format to JPG or WebP, or set a target size in KB, and the file will become much smaller.</p></details>
+  </section>
+
+  <div class="blogcta">
+    <h2>Daily AI tools &amp; tech tips</h2>
+    <p>SmartToolsDaily publishes simple, practical guides every day — free AI tools for students, ChatGPT tricks, and apps that save you time and money.</p>
+    <a href="https://smarttoolsdailyofficial.blogspot.com/" target="_blank" rel="noopener">Read the SmartToolsDaily blog →</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">SmartCompress by SmartToolsDaily — compress images and documents, make QR codes, count words and more. Everything runs privately in your browser.</div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id)}
+function fmtBytes(b){
+  if(b==null||isNaN(b))return "—";
+  if(b<1024)return b+" B";
+  if(b<1024*1024)return (b/1024).toFixed(1)+" KB";
+  return (b/1024/1024).toFixed(2)+" MB";
+}
+var toastTimer;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600);
+}
+function copyText(text,label){
+  function done(){toast((label||"Copied")+" ✓")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+}
+function downloadBlob(blob,name){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
+
+/* ================= IMAGE COMPRESSOR ================= */
+var items=[];        /* {file,name,origUrl,img,w,h,result:{blob,url,w,h,ext}} */
+var selected=0;
+var processing=false, rerunQueued=false;
+
+function settings(){
+  var mw=$("maxWidth").value;
+  var maxW = mw==="custom" ? (parseInt($("customWidth").value,10)||0) : parseInt(mw,10);
+  var target=parseFloat($("targetKB").value);
+  return {
+    quality:parseInt($("quality").value,10)/100,
+    targetBytes:(target&&target>0)?target*1024:0,
+    format:$("format").value,
+    maxWidth:maxW
+  };
+}
+function pickFormat(item,s){
+  if(s.format!=="auto")return s.format;
+  if(s.targetBytes)return "image/jpeg";
+  /* keep PNG only when it likely has transparency need: small pngs stay png, big photo pngs -> jpg */
+  if(item.file.type==="image/png"&&item.file.size>400*1024)return "image/jpeg";
+  if(item.file.type==="image/png")return "image/png";
+  if(item.file.type==="image/webp")return "image/webp";
+  return "image/jpeg";
+}
+function extFor(type){return type==="image/png"?"png":type==="image/webp"?"webp":"jpg"}
+
+function canvasBlob(canvas,type,quality){
+  return new Promise(function(res){canvas.toBlob(function(b){res(b)},type,quality)});
+}
+
+async function compressItem(item,s){
+  var scale=1;
+  if(s.maxWidth&&item.w>s.maxWidth)scale=s.maxWidth/item.w;
+  var w=Math.max(1,Math.round(item.w*scale)),h=Math.max(1,Math.round(item.h*scale));
+  var type=pickFormat(item,s);
+  var canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  var ctx=canvas.getContext("2d");
+  if(type==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h)}
+  ctx.drawImage(item.img,0,0,w,h);
+
+  var blob;
+  if(s.targetBytes&&type!=="image/png"){
+    /* binary-search quality to land at/under target */
+    var lo=0.05,hi=0.97,best=null;
+    for(var i=0;i<9;i++){
+      var q=(lo+hi)/2;
+      var b=await canvasBlob(canvas,type,q);
+      if(!b)break;
+      if(b.size<=s.targetBytes){best=b;lo=q}else{hi=q}
+    }
+    if(!best){
+      /* even lowest quality too big: shrink dimensions stepwise */
+      var cw=w,ch=h;
+      for(var j=0;j<6&&!best;j++){
+        cw=Math.round(cw*0.8);ch=Math.round(ch*0.8);
+        var c2=document.createElement("canvas");c2.width=cw;c2.height=ch;
+        var x2=c2.getContext("2d");
+        if(type==="image/jpeg"){x2.fillStyle="#fff";x2.fillRect(0,0,cw,ch)}
+        x2.drawImage(item.img,0,0,cw,ch);
+        var b2=await canvasBlob(c2,type,0.55);
+        if(b2&&b2.size<=s.targetBytes){best=b2;w=cw;h=ch}
+        else if(j===5&&b2){best=b2;w=cw;h=ch}
+      }
+    }
+    blob=best;
+  }else{
+    blob=await canvasBlob(canvas,type,type==="image/png"?undefined:s.quality);
+  }
+  if(!blob)throw new Error("This browser could not encode that format. Try JPG.");
+  if(item.result&&item.result.url)URL.revokeObjectURL(item.result.url);
+  item.result={blob:blob,url:URL.createObjectURL(blob),w:w,h:h,ext:extFor(type),type:type};
+}
+
+async function processAll(){
+  if(!items.length)return;
+  if(processing){rerunQueued=true;return}
+  processing=true;
+  var s=settings();
+  $("compErr").style.display="none";
+  try{
+    for(var i=0;i<items.length;i++){await compressItem(items[i],s);renderList();renderCompare()}
+  }catch(e){
+    var el=$("compErr");el.textContent=e.message||"Something went wrong compressing that image.";el.style.display="block";
+  }
+  processing=false;
+  renderList();renderCompare();
+  if(rerunQueued){rerunQueued=false;processAll()}
+}
+var debounce;
+function schedule(){clearTimeout(debounce);debounce=setTimeout(processAll,220)}
+
+function outName(item){
+  return item.name.replace(/\.[^.]+$/,"")+"-compressed."+item.result.ext;
+}
+function renderCompare(){
+  var box=$("compare");
+  if(!items.length){box.classList.remove("show");return}
+  box.classList.add("show");
+  var item=items[Math.min(selected,items.length-1)];
+  $("origImg").src=item.origUrl;
+  $("origDims").textContent=item.w+" × "+item.h+" px";
+  $("origSize").textContent="Original: "+fmtBytes(item.file.size);
+  if(item.result){
+    $("newImg").src=item.result.url;
+    $("newDims").textContent=item.result.w+" × "+item.result.h+" px · "+item.result.ext.toUpperCase();
+    $("newSize").textContent="Compressed: "+fmtBytes(item.result.blob.size);
+    var pct=Math.round((1-item.result.blob.size/item.file.size)*100);
+    $("savePct").textContent=(pct>0?"−"+pct+"%":pct+"%");
+    $("savePct").style.color=pct>0?"var(--brand)":"var(--danger)";
+    $("saveText").innerHTML=pct>0
+      ? "You saved <b>"+fmtBytes(item.file.size-item.result.blob.size)+"</b> on this image — from <b>"+fmtBytes(item.file.size)+"</b> down to <b>"+fmtBytes(item.result.blob.size)+"</b>."
+      : "This image is already well compressed. Try a lower quality, a target size, or resizing to shrink it further.";
+    $("downloadOne").disabled=false;
+  }else{
+    $("newSize").innerHTML='<span class="spin"></span> Compressing…';
+    $("downloadOne").disabled=true;
+  }
+  $("downloadAll").style.display=items.length>1?"":"none";
+}
+function renderList(){
+  var list=$("fileList");list.innerHTML="";
+  items.forEach(function(item,i){
+    var b=document.createElement("button");
+    b.className="fileitem"+(i===selected?" sel":"");
+    var pct=item.result?Math.round((1-item.result.blob.size/item.file.size)*100):null;
+    b.innerHTML='<img alt="" src="'+item.origUrl+'">'+
+      '<span class="meta"><span class="name"></span><br>'+
+      '<span class="sizes">'+fmtBytes(item.file.size)+' → '+
+      (item.result?'<b>'+fmtBytes(item.result.blob.size)+'</b>'+(pct>0?' (−'+pct+'%)':''):'compressing…')+
+      '</span>'+(item.result&&pct>0?'<span class="bar"><i style="width:'+Math.min(100,pct)+'%"></i></span>':'')+
+      '</span>';
+    b.querySelector(".name").textContent=item.name;
+    var dl=document.createElement("span");
+    dl.className="btn small";dl.textContent="⬇ Download";
+    dl.setAttribute("role","button");
+    dl.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      if(item.result)downloadBlob(item.result.blob,outName(item));
+    });
+    b.appendChild(dl);
+    b.addEventListener("click",function(){selected=i;renderList();renderCompare()});
+    list.appendChild(b);
+  });
+}
+
+function addFiles(fileList){
+  var files=[].slice.call(fileList).filter(function(f){return f.type.indexOf("image/")===0});
+  if(!files.length){toast("Please choose image files (JPG, PNG, WebP…)");return}
+  var pending=files.length;
+  files.forEach(function(file){
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      items.push({file:file,name:file.name||"image",origUrl:url,img:img,w:img.naturalWidth,h:img.naturalHeight,result:null});
+      if(--pending===0){selected=items.length-files.length;renderList();renderCompare();processAll();
+        toast(files.length>1?files.length+" images added ✓":"Image added ✓")}
+    };
+    img.onerror=function(){
+      URL.revokeObjectURL(url);
+      toast("Could not read "+(file.name||"that file"));
+      if(--pending===0&&items.length){renderList();renderCompare();processAll()}
+    };
+    img.src=url;
+  });
+}
+
+var drop=$("drop"),fileInput=$("fileInput");
+drop.addEventListener("click",function(){fileInput.click()});
+drop.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click()}});
+fileInput.addEventListener("change",function(){addFiles(fileInput.files);fileInput.value=""});
+["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(e){if(e.dataTransfer)addFiles(e.dataTransfer.files)});
+document.addEventListener("paste",function(e){
+  if(e.clipboardData&&e.clipboardData.files&&e.clipboardData.files.length)addFiles(e.clipboardData.files);
+});
+
+$("quality").addEventListener("input",function(){
+  $("qualityVal").textContent=this.value+"%";
+  if($("targetKB").value){$("targetKB").value="";syncPresets()}
+  schedule();
+});
+$("targetKB").addEventListener("input",function(){syncPresets();schedule()});
+function syncPresets(){
+  var v=$("targetKB").value;
+  [].forEach.call($("targetPresets").children,function(b){
+    b.setAttribute("aria-pressed",String(b.getAttribute("data-kb")===v));
+  });
+}
+$("targetPresets").addEventListener("click",function(e){
+  var b=e.target.closest(".preset");if(!b)return;
+  $("targetKB").value=b.getAttribute("data-kb");
+  syncPresets();schedule();
+});
+$("format").addEventListener("change",schedule);
+$("maxWidth").addEventListener("change",function(){
+  $("customWidth").style.display=this.value==="custom"?"":"none";schedule();
+});
+$("customWidth").addEventListener("input",schedule);
+syncPresets();
+
+$("downloadOne").addEventListener("click",function(){
+  var item=items[selected];
+  if(item&&item.result){downloadBlob(item.result.blob,outName(item));toast("Downloading "+outName(item)+" ✓")}
+});
+$("downloadAll").addEventListener("click",async function(){
+  if(typeof JSZip==="undefined"){toast("ZIP library still loading — try again in a second");return}
+  var zip=new JSZip(),used={};
+  items.forEach(function(item){
+    if(!item.result)return;
+    var name=outName(item),base=name,n=2;
+    while(used[name]){name=base.replace(/(\.[^.]+)$/,"-"+n+"$1");n++}
+    used[name]=1;zip.file(name,item.result.blob);
+  });
+  var blob=await zip.generateAsync({type:"blob"});
+  downloadBlob(blob,"smartcompress-images.zip");
+  toast("ZIP downloaded ✓");
+});
+$("clearAll").addEventListener("click",function(){
+  items.forEach(function(it){URL.revokeObjectURL(it.origUrl);if(it.result)URL.revokeObjectURL(it.result.url)});
+  items=[];selected=0;renderList();renderCompare();
+});
+</script>
+<script>
+"use strict";
+/* ================= SECONDARY TOOLS ================= */
+var TOOLS=[
+ {id:"qr",name:"QR Code Generator",desc:"Turn any link or text into a downloadable QR code.",sub:"Paste a link, WhatsApp number, Wi-Fi details or any text."},
+ {id:"password",name:"Password Generator",desc:"Strong, random passwords generated on your device.",sub:"Generated locally — never sent anywhere. Longer is stronger."},
+ {id:"words",name:"Word Counter",desc:"Words, characters, sentences & reading time.",sub:"Perfect for essays, assignments and social posts."},
+ {id:"gpa",name:"GPA Calculator",desc:"Semester GPA from your subjects and credit hours.",sub:"Add your subjects, pick grades, get your GPA instantly."}
+];
+var grid=$("toolGrid"),ws=$("workspace"),activeTool=null;
+TOOLS.forEach(function(t){
+  var c=document.createElement("button");
+  c.className="card";c.id="card-"+t.id;
+  c.innerHTML="<h3></h3><p></p>";
+  c.querySelector("h3").textContent=t.name;
+  c.querySelector("p").textContent=t.desc;
+  c.addEventListener("click",function(){openTool(t.id,true)});
+  grid.appendChild(c);
+});
+function openTool(id,scroll){
+  activeTool=id;
+  TOOLS.forEach(function(t){$("card-"+t.id).classList.toggle("active",t.id===id)});
+  ws.classList.add("show");
+  ({qr:renderQR,password:renderPassword,words:renderWords,gpa:renderGPA})[id]();
+  if(scroll)ws.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function head(t){return "<h3>"+t.name+"</h3><p class='sub'>"+t.sub+"</p>"}
+function tool(id){return TOOLS.filter(function(t){return t.id===id})[0]}
+
+/* ---- QR ---- */
+function renderQR(){
+  ws.innerHTML=head(tool("qr"))+
+   '<label class="f" for="qrText">Link or text</label>'+
+   '<input type="text" id="qrText" placeholder="https://example.com" value="https://smarttoolsdailyofficial.blogspot.com/">'+
+   '<div class="row"><div><label class="f" for="qrSize">Size</label><select id="qrSize"><option value="256">256 px</option><option value="512" selected>512 px</option><option value="1024">1024 px</option></select></div>'+
+   '<div><label class="f" for="qrColor">Colour</label><input type="color" id="qrColor" value="#0b3b36" style="width:64px;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:var(--surface)"></div></div>'+
+   '<div class="out"><div id="qrBox"></div></div>'+
+   '<div class="btnrow"><button class="btn" id="qrDl">⬇ Download QR PNG</button></div>';
+  function draw(){
+    var box=$("qrBox");box.innerHTML="";
+    var text=$("qrText").value.trim();if(!text){box.innerHTML='<p class="note">Type something to generate your QR code.</p>';return}
+    if(typeof QRCode==="undefined"){box.innerHTML='<p class="note">QR library still loading…</p>';return}
+    try{
+      new QRCode(box,{text:text,width:+$("qrSize").value,height:+$("qrSize").value,
+        colorDark:$("qrColor").value,colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+    }catch(e){box.innerHTML='<p class="err">That text is too long for one QR code. Shorten it and try again.</p>'}
+  }
+  ["qrText","qrSize","qrColor"].forEach(function(id){
+    $(id).addEventListener("input",draw);$(id).addEventListener("change",draw);
+  });
+  $("qrDl").addEventListener("click",function(){
+    var canvas=$("qrBox").querySelector("canvas"),img=$("qrBox").querySelector("img");
+    if(canvas){canvas.toBlob(function(b){downloadBlob(b,"smartcompress-qr.png")});toast("QR downloaded ✓")}
+    else if(img&&img.src){var a=document.createElement("a");a.href=img.src;a.download="smartcompress-qr.png";a.click()}
+    else toast("Generate a QR code first");
+  });
+  draw();
+}
+
+/* ---- Password ---- */
+function renderPassword(){
+  ws.innerHTML=head(tool("password"))+
+   '<div class="out mono" id="pwOut" style="font-size:1.15rem;word-break:break-all"></div>'+
+   '<div class="meter"><i id="pwMeter"></i></div><p class="note" id="pwLabel"></p>'+
+   '<label class="f" for="pwLen">Length <span class="range-val" id="pwLenVal">16</span></label>'+
+   '<input type="range" id="pwLen" min="6" max="40" value="16">'+
+   '<div class="checks">'+
+   '<label><input type="checkbox" id="pwUpper" checked> A–Z</label>'+
+   '<label><input type="checkbox" id="pwLower" checked> a–z</label>'+
+   '<label><input type="checkbox" id="pwNums" checked> 0–9</label>'+
+   '<label><input type="checkbox" id="pwSyms" checked> !@#$%</label></div>'+
+   '<div class="btnrow"><button class="btn" id="pwGen">↻ Generate new</button><button class="btn ghost" id="pwCopy">Copy password</button></div>';
+  function gen(){
+    var sets=[];
+    if($("pwUpper").checked)sets.push("ABCDEFGHJKLMNPQRSTUVWXYZ");
+    if($("pwLower").checked)sets.push("abcdefghijkmnpqrstuvwxyz");
+    if($("pwNums").checked)sets.push("23456789");
+    if($("pwSyms").checked)sets.push("!@#$%^&*()-_=+?");
+    if(!sets.length){$("pwOut").textContent="Tick at least one character type.";return}
+    var all=sets.join(""),len=+$("pwLen").value,out=[];
+    var rnd=new Uint32Array(len+sets.length);crypto.getRandomValues(rnd);
+    sets.forEach(function(s,i){out.push(s[rnd[i]%s.length])});
+    for(var i=out.length;i<len;i++)out.push(all[rnd[i]%all.length]);
+    for(var j=out.length-1;j>0;j--){var k=rnd[j]%(j+1);var tmp=out[j];out[j]=out[k];out[k]=tmp}
+    var pw=out.join("");$("pwOut").textContent=pw;
+    var bits=Math.round(len*Math.log2(all.length));
+    var pct=Math.min(100,bits/1.2);
+    var m=$("pwMeter");m.style.width=pct+"%";
+    m.style.background=bits<50?"var(--danger)":bits<80?"var(--accent)":"var(--ok)";
+    $("pwLabel").textContent="Strength: "+(bits<50?"Weak":bits<80?"Good":"Excellent")+" · about "+bits+" bits of entropy";
+  }
+  $("pwLen").addEventListener("input",function(){$("pwLenVal").textContent=this.value;gen()});
+  ["pwUpper","pwLower","pwNums","pwSyms"].forEach(function(id){$(id).addEventListener("change",gen)});
+  $("pwGen").addEventListener("click",gen);
+  $("pwCopy").addEventListener("click",function(){copyText($("pwOut").textContent,"Password copied")});
+  gen();
+}
+
+/* ---- Word counter ---- */
+function renderWords(){
+  ws.innerHTML=head(tool("words"))+
+   '<label class="f" for="wcText">Your text</label>'+
+   '<textarea id="wcText" placeholder="Paste or type your essay, caption or article here…" style="min-height:170px"></textarea>'+
+   '<div class="statgrid">'+
+   '<div class="stat"><b id="wcWords">0</b><span>Words</span></div>'+
+   '<div class="stat"><b id="wcChars">0</b><span>Characters</span></div>'+
+   '<div class="stat"><b id="wcNoSpace">0</b><span>No spaces</span></div>'+
+   '<div class="stat"><b id="wcSent">0</b><span>Sentences</span></div>'+
+   '<div class="stat"><b id="wcPara">0</b><span>Paragraphs</span></div>'+
+   '<div class="stat"><b id="wcRead">0s</b><span>Reading time</span></div></div>'+
+   '<div class="btnrow"><button class="btn ghost" id="wcClear">Clear text</button></div>';
+  function count(){
+    var t=$("wcText").value;
+    var words=t.trim()?t.trim().split(/\s+/).length:0;
+    $("wcWords").textContent=words;
+    $("wcChars").textContent=t.length;
+    $("wcNoSpace").textContent=t.replace(/\s/g,"").length;
+    $("wcSent").textContent=(t.match(/[.!?]+(\s|$)/g)||[]).length;
+    $("wcPara").textContent=t.trim()?t.trim().split(/\n\s*\n/).length:0;
+    var secs=Math.round(words/200*60);
+    $("wcRead").textContent=secs<60?secs+"s":Math.floor(secs/60)+"m "+(secs%60)+"s";
+  }
+  $("wcText").addEventListener("input",count);
+  $("wcClear").addEventListener("click",function(){$("wcText").value="";count()});
+  count();
+}
+
+/* ---- GPA ---- */
+function renderGPA(){
+  var grades=[["A",4.0],["A-",3.7],["B+",3.3],["B",3.0],["B-",2.7],["C+",2.3],["C",2.0],["C-",1.7],["D+",1.3],["D",1.0],["F",0]];
+  ws.innerHTML=head(tool("gpa"))+
+   '<div style="overflow-x:auto"><table><thead><tr><th>Subject</th><th>Credit hours</th><th>Grade</th><th></th></tr></thead><tbody id="gpaRows"></tbody></table></div>'+
+   '<div class="btnrow"><button class="btn ghost" id="gpaAdd">+ Add subject</button></div>'+
+   '<div class="out" style="text-align:center"><div class="note">Your semester GPA</div>'+
+   '<div style="font-size:2.6rem;font-weight:800;line-height:1.1" id="gpaOut">—</div>'+
+   '<div class="note" id="gpaDetail"></div></div>';
+  function addRow(name,credits,grade){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><input type="text" class="g-name" placeholder="e.g. Programming"></td>'+
+      '<td><input type="number" class="g-cr" min="0" step="0.5" style="max-width:110px"></td>'+
+      '<td><select class="g-gr">'+grades.map(function(g){return '<option value="'+g[1]+'">'+g[0]+' ('+g[1].toFixed(1)+')</option>'}).join("")+'</select></td>'+
+      '<td><button class="del" aria-label="Remove subject">×</button></td>';
+    tr.querySelector(".g-name").value=name||"";
+    tr.querySelector(".g-cr").value=credits||3;
+    tr.querySelector(".g-gr").value=grade!=null?grade:4.0;
+    tr.querySelector(".del").addEventListener("click",function(){tr.remove();calc()});
+    tr.addEventListener("input",calc);tr.addEventListener("change",calc);
+    $("gpaRows").appendChild(tr);calc();
+  }
+  function calc(){
+    var pts=0,cr=0;
+    [].forEach.call($("gpaRows").children,function(tr){
+      var c=parseFloat(tr.querySelector(".g-cr").value)||0;
+      var g=parseFloat(tr.querySelector(".g-gr").value)||0;
+      pts+=c*g;cr+=c;
+    });
+    $("gpaOut").textContent=cr?(pts/cr).toFixed(2):"—";
+    $("gpaDetail").textContent=cr?("Based on "+cr+" credit hours · "+(pts/cr>=3.5?"Excellent work!":pts/cr>=3?"Good standing.":pts/cr>=2?"Keep pushing — you can raise this.":"Talk to your advisor about a recovery plan.")):"Add subjects to calculate.";
+  }
+  $("gpaAdd").addEventListener("click",function(){addRow()});
+  addRow("",3,4.0);addRow("",3,3.7);addRow("",3,3.3);addRow("",2,4.0);
+}
+openTool("qr",false);
+</script>
+
+<script>
+"use strict";
+/* ================= DOCUMENT COMPRESSOR ================= */
+var docs=[];            /* {file,name,ext,status,result:{blob,name,note}} */
+var docProcessing=false, docRerun=false;
+var DOC_LEVELS={
+  high:    {pdfDpi:200,pdfQ:0.82,imgMax:1920,imgQ:0.82},
+  balanced:{pdfDpi:150,pdfQ:0.68,imgMax:1600,imgQ:0.72},
+  smallest:{pdfDpi:110,pdfQ:0.52,imgMax:1200,imgQ:0.58}
+};
+function docLevel(){return DOC_LEVELS[$("docLevel").value]||DOC_LEVELS.balanced}
+function extOf(name){var m=/\.([^.]+)$/.exec(name||"");return m?m[1].toLowerCase():""}
+function baseOf(name){return (name||"document").replace(/\.[^.]+$/,"")}
+
+function blobToImage(blob){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(blob),img=new Image();
+    img.onload=function(){URL.revokeObjectURL(url);res(img)};
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("image decode failed"))};
+    img.src=url;
+  });
+}
+/* Re-encode an embedded image; returns a smaller Blob or null to keep the original. */
+async function shrinkEmbeddedImage(blob,ext,level){
+  if(blob.size<20*1024)return null;
+  var img;
+  try{img=await blobToImage(blob)}catch(e){return null}
+  var w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return null;
+  var scale=Math.min(1,level.imgMax/Math.max(w,h));
+  if(ext==="png"&&scale===1)return null; /* lossless PNG: only a resize can help */
+  var cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+  var canvas=document.createElement("canvas");canvas.width=cw;canvas.height=ch;
+  var ctx=canvas.getContext("2d");
+  if(ext==="jpg"||ext==="jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cw,ch)}
+  ctx.drawImage(img,0,0,cw,ch);
+  var type=ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg";
+  var out=await canvasBlob(canvas,type,type==="image/png"?undefined:level.imgQ);
+  return (out&&out.size<blob.size)?out:null;
+}
+
+/* Word / PowerPoint / Excel: optimize embedded images, rebuild same format. */
+async function compressOffice(item,level){
+  if(typeof JSZip==="undefined")throw new Error("ZIP library still loading — try again in a second.");
+  var zip=await JSZip.loadAsync(item.file);
+  var names=Object.keys(zip.files),optimized=0;
+  for(var i=0;i<names.length;i++){
+    var entry=zip.files[names[i]];
+    if(entry.dir)continue;
+    var ext=extOf(names[i]);
+    if(["jpg","jpeg","png","webp"].indexOf(ext)===-1)continue;
+    item.status="Optimizing images inside… ("+(i+1)+"/"+names.length+")";renderDocs();
+    var blob=await entry.async("blob");
+    var smaller=await shrinkEmbeddedImage(blob,ext,level);
+    if(smaller){zip.file(names[i],smaller);optimized++}
+  }
+  item.status="Rebuilding document…";renderDocs();
+  var mime=item.file.type||"application/octet-stream";
+  var out=await zip.generateAsync({type:"blob",mimeType:mime,compression:"DEFLATE",compressionOptions:{level:9}});
+  return {blob:out,note:optimized?optimized+" image"+(optimized>1?"s":"")+" inside optimized":"No large images inside — rebuilt with maximum zip compression"};
+}
+
+/* PDF: try a lossless squeeze (text kept) and a page-image rebuild; keep the smaller. */
+async function compressPDF(item,level){
+  if(typeof PDFLib==="undefined"||typeof pdfjsLib==="undefined")
+    throw new Error("PDF libraries still loading — try again in a second.");
+  var bytes=new Uint8Array(await item.file.arrayBuffer());
+  var candidates=[];
+
+  try{
+    item.status="Trying lossless squeeze (keeps text selectable)…";renderDocs();
+    var doc=await PDFLib.PDFDocument.load(bytes.slice());
+    var saved=await doc.save({useObjectStreams:true});
+    candidates.push({blob:new Blob([saved],{type:"application/pdf"}),
+      note:"Lossless squeeze — text stays selectable"});
+  }catch(e){ /* encrypted or unusual PDF: the rebuild below may still work */ }
+
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc=
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+    var out=await PDFLib.PDFDocument.create();
+    var scale=level.pdfDpi/72;
+    for(var n=1;n<=pdf.numPages;n++){
+      item.status="Compressing page "+n+" of "+pdf.numPages+"…";renderDocs();
+      var page=await pdf.getPage(n);
+      var base=page.getViewport({scale:1});
+      var vp=page.getViewport({scale:scale});
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({canvasContext:ctx,viewport:vp}).promise;
+      var jpg=await canvasBlob(canvas,"image/jpeg",level.pdfQ);
+      var embedded=await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+      var newPage=out.addPage([base.width,base.height]);
+      newPage.drawImage(embedded,{x:0,y:0,width:base.width,height:base.height});
+      page.cleanup();
+    }
+    var rebuilt=await out.save({useObjectStreams:true});
+    candidates.push({blob:new Blob([rebuilt],{type:"application/pdf"}),
+      note:pdf.numPages+" page"+(pdf.numPages>1?"s":"")+" rebuilt as compressed images — text is no longer selectable"});
+    await pdf.destroy();
+  }catch(e){
+    if(!candidates.length)
+      throw new Error("Could not open this PDF. It may be password-protected or damaged.");
+  }
+  candidates.sort(function(a,b){return a.blob.size-b.blob.size});
+  return candidates[0];
+}
+
+/* Anything else (text, CSV, ZIP…): maximum-strength ZIP. */
+async function compressGeneric(item){
+  if(typeof JSZip==="undefined")throw new Error("ZIP library still loading — try again in a second.");
+  var zip=new JSZip();
+  if(item.ext==="zip"){
+    var inner=await JSZip.loadAsync(item.file);
+    var names=Object.keys(inner.files);
+    for(var i=0;i<names.length;i++){
+      if(!inner.files[names[i]].dir)
+        zip.file(names[i],await inner.files[names[i]].async("blob"));
+    }
+  }else{
+    zip.file(item.name,item.file);
+  }
+  var out=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:9}});
+  return {blob:out,note:"Packed into a ZIP with maximum compression",asZip:true};
+}
+
+async function compressDoc(item){
+  var level=docLevel(),res;
+  if(item.ext==="pdf")res=await compressPDF(item,level);
+  else if(["docx","pptx","xlsx"].indexOf(item.ext)>-1)res=await compressOffice(item,level);
+  else res=await compressGeneric(item);
+
+  if(res.blob.size>=item.file.size){
+    item.result={blob:item.file,name:item.name,
+      note:"Already well compressed — the original is the smallest version, so it is kept as is."};
+  }else{
+    item.result={blob:res.blob,
+      name:baseOf(item.name)+"-compressed."+(res.asZip?"zip":item.ext),
+      note:res.note};
+  }
+  item.status="Done";
+}
+
+async function processDocs(){
+  if(!docs.length)return;
+  if(docProcessing){docRerun=true;return}
+  docProcessing=true;
+  $("docErr").style.display="none";
+  for(var i=0;i<docs.length;i++){
+    var item=docs[i];
+    item.status="Compressing…";item.result=null;renderDocs();
+    try{await compressDoc(item)}
+    catch(e){
+      item.status="Could not compress this file";
+      var el=$("docErr");el.textContent=item.name+": "+(e.message||"something went wrong.");
+      el.style.display="block";
+    }
+    renderDocs();
+  }
+  docProcessing=false;
+  if(docRerun){docRerun=false;processDocs()}
+}
+
+function renderDocs(){
+  var list=$("docList");list.innerHTML="";
+  var totalOrig=0,totalNew=0,done=0;
+  docs.forEach(function(item){
+    var row=document.createElement("div");
+    row.className="fileitem";row.style.cursor="default";
+    var pct=item.result?Math.round((1-item.result.blob.size/item.file.size)*100):null;
+    row.innerHTML='<span class="docicon"></span>'+
+      '<span class="meta"><span class="name"></span><br>'+
+      '<span class="sizes">'+fmtBytes(item.file.size)+
+      (item.result?' → <b>'+fmtBytes(item.result.blob.size)+'</b>'+(pct>0?' (−'+pct+'%)':''):'')+
+      '</span><br><span class="status"></span>'+
+      (item.result&&pct>0?'<span class="bar"><i style="width:'+Math.min(100,pct)+'%"></i></span>':'')+
+      '</span>';
+    row.querySelector(".docicon").textContent=(item.ext||"file").toUpperCase().slice(0,5);
+    row.querySelector(".name").textContent=item.name;
+    row.querySelector(".status").innerHTML=
+      item.result?item.result.note
+      :(item.status==="Done"||item.status.indexOf("Could not")===0?item.status
+        :'<span class="spin"></span> '+item.status);
+    var dl=document.createElement("button");
+    dl.className="btn small";dl.textContent="⬇ Download";
+    dl.disabled=!item.result;
+    dl.addEventListener("click",function(){
+      if(item.result){downloadBlob(item.result.blob,item.result.name);
+        toast("Downloading "+item.result.name+" ✓")}
+    });
+    row.appendChild(dl);
+    list.appendChild(row);
+    if(item.result){done++;totalOrig+=item.file.size;totalNew+=item.result.blob.size}
+  });
+  var sum=$("docSummary");
+  if(done&&totalOrig>totalNew){
+    var pctAll=Math.round((1-totalNew/totalOrig)*100);
+    sum.className="doc-summary show";
+    sum.innerHTML='<div class="pct">−'+pctAll+'%</div><p>You saved <b>'+
+      fmtBytes(totalOrig-totalNew)+'</b> — from <b>'+fmtBytes(totalOrig)+
+      '</b> down to <b>'+fmtBytes(totalNew)+'</b>'+(done>1?" across "+done+" documents":"")+'.</p>';
+  }else if(done){
+    sum.className="doc-summary show";
+    sum.innerHTML='<p>These documents are already well compressed — try the <b>Smallest size</b> level, or a file with photos or scanned pages for a bigger saving.</p>';
+  }else{
+    sum.className="doc-summary";sum.innerHTML="";
+  }
+  $("docActions").style.display=docs.length?"":"none";
+  $("docDownloadAll").style.display=docs.length>1?"":"none";
+}
+
+function addDocs(fileList){
+  var files=[].slice.call(fileList);
+  if(!files.length)return;
+  files.forEach(function(f){
+    docs.push({file:f,name:f.name||"document",ext:extOf(f.name),status:"Waiting…",result:null});
+  });
+  renderDocs();processDocs();
+  toast(files.length>1?files.length+" documents added ✓":"Document added ✓");
+}
+var docDrop=$("docDrop"),docInput=$("docInput");
+docDrop.addEventListener("click",function(){docInput.click()});
+docDrop.addEventListener("keydown",function(e){
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();docInput.click()}});
+docInput.addEventListener("change",function(){addDocs(docInput.files);docInput.value=""});
+["dragenter","dragover"].forEach(function(ev){
+  docDrop.addEventListener(ev,function(e){e.preventDefault();docDrop.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){
+  docDrop.addEventListener(ev,function(e){e.preventDefault();docDrop.classList.remove("over")})});
+docDrop.addEventListener("drop",function(e){if(e.dataTransfer)addDocs(e.dataTransfer.files)});
+$("docLevel").addEventListener("change",function(){if(docs.length)processDocs()});
+$("docClear").addEventListener("click",function(){
+  docs=[];renderDocs();$("docErr").style.display="none"});
+$("docDownloadAll").addEventListener("click",async function(){
+  if(typeof JSZip==="undefined"){toast("ZIP library still loading — try again in a second");return}
+  var zip=new JSZip(),used={};
+  docs.forEach(function(item){
+    if(!item.result)return;
+    var name=item.result.name,base=name,n=2;
+    while(used[name]){name=base.replace(/(\.[^.]+)$/,"-"+n+"$1");n++}
+    used[name]=1;zip.file(name,item.result.blob);
+  });
+  var blob=await zip.generateAsync({type:"blob"});
+  downloadBlob(blob,"smartcompress-documents.zip");
+  toast("ZIP downloaded ✓");
+});
+</script>
+</body>
+</html>
